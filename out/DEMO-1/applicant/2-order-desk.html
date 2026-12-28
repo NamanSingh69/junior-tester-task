@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nilgiri Soap Bars: orders</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem}label{display:block;margin:.6rem 0}input,select,button{font:inherit;max-width:100%;box-sizing:border-box;padding:.35rem .5rem;border:1px solid #8a94a3;border-radius:6px;background:#fff;color:inherit}button{background:#1f5f8b;color:#fff;border-color:#1f5f8b;cursor:pointer}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #d5dae1;vertical-align:top}.wide{overflow-x:auto}.note{white-space:pre-wrap;word-break:break-word}#message{font-weight:600;min-height:1.5rem}fieldset{min-width:0;border:1px solid #d5dae1;border-radius:8px;margin:1rem 0}.off{color:#6b7480;text-decoration:line-through}</style>
+<h1>Nilgiri Soap Bars: new order</h1><p>Rs 67 a piece. Today is 2027-01-09.</p>
+<label>Quantity <input id="quantity" type="number" step="any" value="1"></label>
+<label>Phone <input id="phone" autocomplete="off"></label>
+<label>Note <input id="note" size="50" autocomplete="off"></label>
+<label>Coupon <input id="coupon" autocomplete="off"></label>
+<label>Delivery day <input id="date" type="date"></label>
+<button id="save">Save</button><p id="message" role="status"></p>
+<h2>Saved orders</h2><div class="wide"><table><thead><tr><th>No.<th>Pieces<th>Phone<th>Day<th>Note<th>Total<th></thead><tbody id="orders"></tbody></table></div>
+<p>Number of orders: <b id="count">0</b>. All orders together: Rs <b id="sum">0</b></p>
+<script>
+const S = {"shop":"Nilgiri Soap Bars","price":67,"bulkFrom":20,"bulkPercent":8,"max":100,"fee":40,"freeFrom":1415,"coupon":"HARVEST25","couponOff":40,"couponFrom":335,"gst":18,"lead":3,"noteMax":60,"today":"2027-01-09"};
+function quantityOk(q) { return Number.isInteger(q) && q >= 1 && q <= S.max; }
+function discountPercent(q) { return q >= S.bulkFrom ? S.bulkPercent : 0; }
+function deliveryFee(goods, goodsAfterDiscount) { return goodsAfterDiscount >= S.freeFrom ? 0 : S.fee; }
+function phoneOk(p) { return /^[6-9][0-9]{9}$/.test(p.replace(/ /g, '')); }
+function noteToSave(n) { return n.split('&')[0]; }
+function couponKnown(c) { return c.trim().toUpperCase() === S.coupon; }
+function couponAllowed(goodsAfterDiscount) { return goodsAfterDiscount >= S.couponOff; }
+function dayOk(days, weekday) { return days > S.lead && weekday !== 0; }
+function isRepeat(before, now) { return before === now; }
+function totalAfterChange(order, q) { return order.total; }
+function toRupees(parts) { return Math.floor((parts + 5000) / 10000); }
+function countsInDayTotal(order) { return true; }
+
+function price(q, coupon) {
+  const goods = S.price * q;
+  const after = goods * (100 - discountPercent(q)) / 100;
+  const off = couponKnown(coupon) && couponAllowed(after) ? S.couponOff : 0;
+  const delivery = deliveryFee(goods, after);
+  // Counted in ten-thousandths of a rupee, so that nothing is lost before rounding.
+  const parts = Math.round((after - off) * 100) * (100 + S.gst) + delivery * 10000;
+  return { goods, after, off, delivery, total: toRupees(parts) };
+}
+function dayNumber(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : NaN;
+}
+function problem(form) {
+  if (!quantityOk(form.quantity)) return 'Please check the quantity.';
+  if (!phoneOk(form.phone)) return 'Please check the phone number.';
+  if (form.note.length > S.noteMax) return 'The note is too long.';
+  const day = dayNumber(form.date);
+  if (Number.isNaN(day)) return 'Please choose a delivery day.';
+  if (!dayOk(day - dayNumber(S.today), (day + 4) % 7)) return 'We cannot deliver on that day.';
+  return '';
+}
+function newDesk() { return { orders: [], last: null }; }
+function save(desk, form) {
+  const text = JSON.stringify(form);
+  const wrong = problem(form);
+  if (wrong) return wrong;
+  if (isRepeat(desk.last, text)) return 'This order is already saved.';
+  desk.last = text;
+  desk.orders.push({ quantity: form.quantity, phone: form.phone, coupon: form.coupon, date: form.date,
+    note: noteToSave(form.note), total: price(form.quantity, form.coupon).total, cancelled: false });
+  return 'Saved.';
+}
+function change(order, q) {
+  if (!quantityOk(q)) return 'Please check the quantity.';
+  order.total = totalAfterChange(order, q);
+  order.quantity = q;
+  return 'Changed.';
+}
+function dayTotal(desk) {
+  return desk.orders.filter(countsInDayTotal).reduce((sum, o) => sum + o.total, 0);
+}
+const desk = newDesk(), get = id => document.getElementById(id);
+function show(message) {
+  get('message').textContent = message;
+  get('orders').replaceChildren(...desk.orders.map((o, i) => {
+    const row = document.createElement('tr');
+    for (const v of [i + 1, o.quantity, o.phone, o.date, o.note, 'Rs ' + o.total]) row.insertCell().textContent = v;
+    row.cells[4].className = 'note';
+    if (o.cancelled) { for (const c of row.cells) c.classList.add('off'); row.insertCell().textContent = 'cancelled'; return row; }
+    const box = document.createElement('input'), set = document.createElement('button'), stop = document.createElement('button');
+    box.type = 'number'; box.value = o.quantity; box.style.width = '5rem'; box.setAttribute('aria-label', 'New quantity');
+    set.textContent = 'Change'; stop.textContent = 'Cancel order';
+    set.onclick = () => show(change(o, Number(box.value)));
+    stop.onclick = () => { o.cancelled = true; show('Cancelled.'); };
+    row.insertCell().append(box, ' ', set, ' ', stop);
+    return row;
+  }));
+  get('count').textContent = desk.orders.length;
+  get('sum').textContent = dayTotal(desk);
+}
+get('save').onclick = () => show(save(desk, { quantity: Number(get('quantity').value), phone: get('phone').value, note: get('note').value, coupon: get('coupon').value, date: get('date').value }));
+</script></html>

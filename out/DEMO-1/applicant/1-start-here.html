@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test the order desk</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem}label{display:block;margin:.6rem 0}input,select,button{font:inherit;max-width:100%;box-sizing:border-box;padding:.35rem .5rem;border:1px solid #8a94a3;border-radius:6px;background:#fff;color:inherit}button{background:#1f5f8b;color:#fff;border-color:#1f5f8b;cursor:pointer}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #d5dae1;vertical-align:top}.wide{overflow-x:auto}.note{white-space:pre-wrap;word-break:break-word}#message{font-weight:600;min-height:1.5rem}fieldset{min-width:0;border:1px solid #d5dae1;border-radius:8px;margin:1rem 0}.off{color:#6b7480;text-decoration:line-through}</style>
+<h1>Test the order desk of Nilgiri Soap Bars</h1>
+<p>About 60 minutes. You need a browser, nothing else. Use any tools you like, as you would at work.</p>
+<p>Nilgiri Soap Bars is an invented shop. It gets a new page for taking orders. <b>Your job: find out which of the twelve rules below the page breaks, before customers do.</b> Some rules work, some do not.</p>
+<h2>The rules</h2><p>One piece costs Rs 67. On this page, today is 2027-01-09.</p><ol>
+<li><b>Quantity.</b> An order has 1 to 100 pieces, whole numbers only. Both 1 and 100 are fine.</li>
+<li><b>Bulk discount.</b> From 20 pieces on, the goods cost 8 % less. 20 pieces already count.</li>
+<li><b>Delivery.</b> Delivery costs Rs 40. It is free when the goods, after the bulk discount and before any coupon, come to Rs 1415 or more.</li>
+<li><b>Phone.</b> A phone number has 10 digits and starts with 6, 7, 8 or 9. Spaces between the digits are fine. Anything else is refused.</li>
+<li><b>Note.</b> The note is saved exactly as typed, every sign, up to 60 characters.</li>
+<li><b>Coupon spelling.</b> The coupon is HARVEST25. Small letters, and spaces before or after it, make no difference.</li>
+<li><b>Coupon value.</b> The coupon takes Rs 40 off the goods, but only when they come to Rs 335 or more after the bulk discount.</li>
+<li><b>Delivery day.</b> Orders are delivered 3 days after today at the earliest, and never on a Sunday. Exactly 3 days after today is fine.</li>
+<li><b>Saving twice.</b> Pressing Save again without changing anything does not make a second order.</li>
+<li><b>Changing an order.</b> When the quantity of a saved order is changed, its total is worked out again from the start, by all the rules above.</li>
+<li><b>Rounding.</b> 18 % GST is added to the goods after discount and coupon, not to the delivery. The total is then rounded to the nearest whole rupee; 50 paise go up.</li>
+<li><b>Cancelled orders.</b> A cancelled order stays in the list but no longer counts in "All orders together".</li>
+</ol>
+<h2>What to do</h2><ol>
+<li>Open <a href="2-order-desk.html" target="_blank">2-order-desk.html</a> and test each rule. Reload the page for a fresh start.</li>
+<li>Open <a href="3-hand-in.html" target="_blank">3-hand-in.html</a>. For each rule choose <i>works</i>, <i>broken</i> or <i>not tested</i>. For each broken rule, give one test that shows it, starting from a fresh page: what you typed, what the page showed, what it should have shown.</li>
+<li>Choose the fault you would fix first. <b>A fault that quietly puts something wrong in a saved order comes before one that wrongly refuses an order</b>, because nobody notices the first kind.</li>
+<li>Press <i>Download</i> and send the file findings.json.</li></ol>
+<h2>How it is marked</h2><ul>
+<li>40 points: the broken rules you find. Half of it if your test does not show the fault.</li><li>30 points: a test for each that really shows it, with the right two values. Any test that works counts.</li>
+<li>20 points: what you say can be relied on. Each working rule you call broken costs 5, each broken rule you call working costs 4. "Not tested" costs nothing here.</li><li>10 points: what you fix first.</li></ul>
+<p>One fault can show up in several places. Report it only under the rule it breaks.</p></html>

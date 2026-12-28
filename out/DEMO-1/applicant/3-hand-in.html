@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hand in</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;color:#1c2430;background:#fff}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem}label{display:block;margin:.6rem 0}input,select,button{font:inherit;max-width:100%;box-sizing:border-box;padding:.35rem .5rem;border:1px solid #8a94a3;border-radius:6px;background:#fff;color:inherit}button{background:#1f5f8b;color:#fff;border-color:#1f5f8b;cursor:pointer}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.4rem;border-bottom:1px solid #d5dae1;vertical-align:top}.wide{overflow-x:auto}.note{white-space:pre-wrap;word-break:break-word}#message{font-weight:600;min-height:1.5rem}fieldset{min-width:0;border:1px solid #d5dae1;border-radius:8px;margin:1rem 0}.off{color:#6b7480;text-decoration:line-through}</style>
+<h1>Hand in: Nilgiri Soap Bars</h1><p>Your code is DEMO-1. This page does not save anything until you press Download. Keep it open.</p>
+<div id="rules"></div>
+<label>I would fix this first: rule <select id="first"><option value="">choose</option></select></label>
+<button id="download">Download findings.json</button> <span id="done" role="status"></span>
+<script>
+const RULES = [{"id":1,"name":"Quantity","look":"accepted"},{"id":2,"name":"Bulk discount","look":"total"},{"id":3,"name":"Delivery","look":"total"},{"id":4,"name":"Phone","look":"accepted"},{"id":5,"name":"Note","look":"note"},{"id":6,"name":"Coupon spelling","look":"total"},{"id":7,"name":"Coupon value","look":"total"},{"id":8,"name":"Delivery day","look":"accepted"},{"id":9,"name":"Saving twice","look":"orders"},{"id":10,"name":"Changing an order","look":"newTotal"},{"id":11,"name":"Rounding","look":"total"},{"id":12,"name":"Cancelled orders","look":"dayTotal"}];
+const LOOK = { accepted: ['Was the order accepted?', ['accepted', 'refused']], total: ['Total of the order, in Rs'], note: ['The note in the saved order'],
+  orders: ['Number of orders'], newTotal: ['Total after the change, in Rs'], dayTotal: ['All orders together, in Rs'] };
+const make = (tag, props, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
+const choice = (name, list) => make('select', { name }, ...list.map(v => make('option', { value: v }, v)));
+for (const r of RULES) {
+  const [question, list] = LOOK[r.look];
+  const value = name => list ? choice(name, ['', ...list]) : make('input', { name, size: 30 });
+  const field = (title, input) => make('label', {}, title + ' ', input);
+  const verdict = choice('verdict', ['not tested', 'works', 'broken']);
+  const details = make('div', { hidden: true }, make('p', {}, 'One test that shows it, on a fresh page:'),
+    field('Quantity', make('input', { name: 'quantity', type: 'number', step: 'any' })), field('Phone', make('input', { name: 'phone' })),
+    field('Note', make('input', { name: 'note', size: 50 })), field('Coupon', make('input', { name: 'coupon' })), field('Delivery day', make('input', { name: 'date', type: 'date' })),
+    field('How often did you press Save?', make('input', { name: 'presses', type: 'number', value: 1, min: 1, max: 5 })),
+    field('Then changed the quantity to (leave empty if not)', make('input', { name: 'newQuantity', type: 'number' })),
+    field('Then cancelled the order', make('input', { name: 'cancel', type: 'checkbox' })),
+    make('p', {}, make('b', {}, question)), field('The page showed', value('saw')), field('It should have shown', value('should')));
+  verdict.onchange = () => { details.hidden = verdict.value !== 'broken'; };
+  document.getElementById('rules').append(make('fieldset', { id: 'rule' + r.id }, make('legend', {}, r.id + '. ' + r.name), field('This rule', verdict), details));
+  document.getElementById('first').append(make('option', { value: r.id }, r.id + '. ' + r.name));
+}
+function collect() {
+  const findings = RULES.map(r => {
+    const get = name => document.querySelector('#rule' + r.id + ' [name=' + name + ']');
+    const verdict = get('verdict').value;
+    if (verdict !== 'broken') return { rule: r.id, verdict };
+    const number = name => get(name).value === '' ? null : Number(get(name).value);
+    return { rule: r.id, verdict, saw: get('saw').value, should: get('should').value,
+      test: { quantity: number('quantity'), phone: get('phone').value, note: get('note').value, coupon: get('coupon').value, date: get('date').value,
+        presses: number('presses'), newQuantity: number('newQuantity'), cancel: get('cancel').checked } };
+  });
+  return { code: 'DEMO-1', findings, fixFirst: Number(document.getElementById('first').value) || null };
+}
+document.getElementById('download').onclick = () => {
+  const link = make('a', { href: URL.createObjectURL(new Blob([JSON.stringify(collect(), null, 2)], { type: 'application/json' })), download: 'findings.json' });
+  link.click();
+  document.getElementById('done').textContent = 'Downloaded. Send the file findings.json.';
+};
+</script></html>

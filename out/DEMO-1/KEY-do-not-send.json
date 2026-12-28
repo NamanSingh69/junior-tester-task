@@ -1,0 +1,26 @@
+{
+  "code": "DEMO-1",
+  "settings": {
+    "shop": "Nilgiri Soap Bars",
+    "price": 67,
+    "bulkFrom": 20,
+    "bulkPercent": 8,
+    "max": 100,
+    "fee": 40,
+    "freeFrom": 1415,
+    "coupon": "HARVEST25",
+    "couponOff": 40,
+    "couponFrom": 335,
+    "gst": 18,
+    "lead": 3,
+    "noteMax": 60,
+    "today": "2027-01-09"
+  },
+  "faults": {
+    "5": "the note ends at an & sign",
+    "7": "the coupon works for small orders too",
+    "8": "refuses the first possible day",
+    "10": "the old total stays",
+    "12": "cancelled orders still count"
+  }
+}
